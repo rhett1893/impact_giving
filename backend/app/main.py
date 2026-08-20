@@ -1,11 +1,13 @@
 from fastapi import FastAPI
+from app.auth.router import router as auth_router
+
 from sqlalchemy import text
 
 from app.database import engine
 
 
 app = FastAPI(title="Impact Giving API")
-
+app.include_router(auth_router)
 
 @app.get("/health")
 def health_check():

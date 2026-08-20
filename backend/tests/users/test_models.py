@@ -1,11 +1,14 @@
 # from uuid import UUID
 # from sqlalchemy import Enum, String, Text
-from sqlalchemy import Uuid
+from sqlalchemy import Uuid, select
 from app.users.enums import AccountStatus, DonorType, UserRole
 from app.users.models import DonorProfile, User, UserProfile
 
 from datetime import datetime
 from uuid import UUID
+
+import pytest
+
 
 def test_user_table_configuration():
     assert User.__tablename__ == "users"
@@ -121,4 +124,77 @@ def test_user_timestamp_defaults():
     assert isinstance(generated_updated_at, datetime)
 
     assert generated_created_at
-    assert generated_updated_at
+    assert generated_updated_at\
+
+
+#test the user -> userprofile (and userprofile -> user) relationships and persistence
+@pytest.mark.asyncio
+async def test_user_can_be_persisted(db_session):
+    user = User(
+        email = "user-test@example.com",
+        password_hash = "hashed-password",
+    )
+
+    db_session.add(user)
+    await db_session.commit()
+    await db_session.refresh(user)
+
+    assert user.id is not None
+    assert user.email == "user-test@example.com"
+    assert user.password_hash == "hashed-password"
+
+@pytest.mark.asyncio
+async def test_user_profile_can_be_persisted(db_session):
+    user = User(
+        email = "user-profile-test@example.com",
+        password_hash = "hashed-password",
+    )
+
+    profile = UserProfile(
+        first_name = "Test",
+        last_name = "User"
+    )
+
+    user.profile = profile
+
+    db_session.add(user)
+    await db_session.commit()
+
+    result = await db_session.execute(
+        select(User).where(User.id == user.id)
+    )
+
+    saved_user = result.scalar_one()
+
+    assert saved_user.id is not None
+    assert saved_user.profile is not None
+    assert saved_user.profile.first_name == "Test"
+    assert saved_user.profile.last_name == "User"
+    assert saved_user.profile.user_id == user.id
+
+
+@pytest.mark.asyncio
+async def test_donor_profile_can_be_persisted(db_session):
+    user = User(
+        email = "donor-test@example.com",
+        password_hash = "hashed-password",
+    )
+
+    donor_profile = DonorProfile()
+
+    user.donor_profile = donor_profile
+
+    db_session.add(user)
+    await db_session.commit()
+    # await db_session.refresh(user)
+
+    result = await db_session.execute(
+        select(User).where(User.id == user.id)
+    )
+
+    saved_user = result.scalar_one()
+
+
+    assert saved_user.donor_profile is not None
+    assert saved_user.donor_profile.donor_type == DonorType.GENERAL
+    assert saved_user.donor_profile.user_id == user.id
