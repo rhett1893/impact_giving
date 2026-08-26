@@ -14,4 +14,4 @@ export default function AuthStatus() {
     }
 
     return <p>Authenticated as {user.email}</p>;
-}
+}   
