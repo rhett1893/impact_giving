@@ -8,6 +8,7 @@ from app.database import engine
 
 app = FastAPI(title="Impact Giving API")
 
+# CIRCLE-BACK local area network level security -- needs updating before live version exposed
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[

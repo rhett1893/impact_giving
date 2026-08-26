@@ -18,16 +18,23 @@ export default function LoginForm() {
         setSubmitting(true);
 
         try {
-            const tokenResponse = await loginUser({
+            // const tokenResponse = await loginUser({
+            //     email,
+            //     password,
+            // });
+
+            // const user = await getCurrentUser(
+            //     tokenResponse.access_token,
+            // );
+            await loginUser({
                 email,
                 password,
             });
 
-            const user = await getCurrentUser(
-                tokenResponse.access_token,
-            );
-            
+            const user = await getCurrentUser();
+
             setMessage(`Logged in as ${user.email}`);
+            
         } catch (error) {
             setError(
                 error instanceof Error

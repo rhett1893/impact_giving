@@ -44,14 +44,37 @@ export type TokenResponse = {
     token_type: "bearer";
 };
 
+// # version 1 - prior to cookies enabled
+// export async function loginUser(
+//     data: LoginRequest,
+// ): Promise<TokenResponse> {
+//     const response = await fetch(`${API_BASE_URL}/auth/login`, {
+//         method: "POST",
+//         headers: {
+//             "Content-Type" : "application/json",
+//         },
+//         body: JSON.stringify(data),
+//     });
+
+//     if (!response.ok) {
+//         const body = await response.json().catch(() => null);
+
+//         throw new Error(
+//             body?.detail ?? "Unable to log in.",
+//         );
+//     }
+
+//     return response.json();
+// }
 export async function loginUser(
     data: LoginRequest,
-): Promise<TokenResponse> {
+): Promise<UserResponse> {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: {
             "Content-Type" : "application/json",
         },
+        credentials: "include",
         body: JSON.stringify(data),
     });
 
@@ -66,13 +89,9 @@ export async function loginUser(
     return response.json();
 }
 
-export async function getCurrentUser(
-    accessToken: string,
-): Promise<UserResponse> {
+export async function getCurrentUser(): Promise<UserResponse> {
     const response = await fetch(`${API_BASE_URL}/auth/me`, {
-        headers: {
-            Authorization: `Bearer ${accessToken}`,
-        },
+        credentials: "include",
     });
 
     if (!response.ok) {
@@ -84,4 +103,15 @@ export async function getCurrentUser(
     }
 
     return response.json();
+}
+
+export async function logoutUser(): Promise<void>{
+    const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+        method : "POST",
+        credentials : "include",
+    });
+
+    if (!response.ok){
+        throw new Error("Unable to log out.");
+    }
 }
