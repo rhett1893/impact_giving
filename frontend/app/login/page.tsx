@@ -1,5 +1,5 @@
 import LoginForm from "@/components/auth/LoginForm";
-
+import AuthStatus from "@/components/auth/AuthStatus";
 
 export default function LoginPage() {
     return (
@@ -12,6 +12,10 @@ export default function LoginPage() {
                 <p className="mt-2 text-sm text-gray-600">
                     Access your account and impact dashboard.
                 </p>
+
+                <div className="mt-8">
+                    <AuthStatus />
+                </div>
 
                 <div className="mt-8">
                     <LoginForm />

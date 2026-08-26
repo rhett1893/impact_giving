@@ -1,7 +1,10 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { getCurrentUser, loginUser } from "@/lib/api";
+// import { getCurrentUser, loginUser } from "@/lib/api";
+import { loginUser } from "@/lib/api";
+import { useAuth } from "@/components/auth/AuthProvider";
+
 
 export default function LoginForm() {
     const [email, setEmail] = useState("");
@@ -9,6 +12,7 @@ export default function LoginForm() {
     const [error, setError] = useState<string | null>(null);
     const [message, setMessage] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
+    const { refreshUser } = useAuth();
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -18,6 +22,7 @@ export default function LoginForm() {
         setSubmitting(true);
 
         try {
+            // // Version 1 - no cookies
             // const tokenResponse = await loginUser({
             //     email,
             //     password,
@@ -26,15 +31,27 @@ export default function LoginForm() {
             // const user = await getCurrentUser(
             //     tokenResponse.access_token,
             // );
-            await loginUser({
+
+            // // Version 2 - with cookies but not handled in frontend
+            // await loginUser({
+            //     email,
+            //     password,
+            // });
+
+            // const user = await getCurrentUser();
+
+            // setMessage(`Logged in as ${user.email}`);
+
+            // Version 3 - with cookies and supported by frontend
+            const user = await loginUser({
                 email,
                 password,
             });
 
-            const user = await getCurrentUser();
+            await refreshUser();
 
             setMessage(`Logged in as ${user.email}`);
-            
+
         } catch (error) {
             setError(
                 error instanceof Error
