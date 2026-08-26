@@ -1,85 +1,22 @@
 # Impact Giving
 
-Impact Giving is a platform designed to connect donors with charitable organizations and provide measurable, community-focused information about the impact of their contributions.
+Impact Giving is a platform designed to connect donors with charitable organizations which provide measurable, community-centered information about the real impact of their contributions.
 
-This repository contains the full-stack application and supporting infrastructure for the Impact Giving platform.
+This repository contains the fullstack application and infrastructure for the Impact Giving project.
 
 ## Project Status
 
-**Current milestone: Slice 0 — Deployable Skeleton**
-
-The current development environment includes:
-
-* FastAPI backend
-* PostgreSQL database
-* Redis
-* SQLAlchemy
-* Alembic database migrations
-* Docker / Docker Compose
-* `uv` Python package management
-
-Application features are being developed incrementally in subsequent slices.
-
----
-
-## Project Structure
-
-```text
-impact_giving/
-│
-├── backend/
-│   ├── app/
-│   │   ├── auth/
-│   │   ├── donations/
-│   │   ├── events/
-│   │   ├── impact/
-│   │   ├── organizations/
-│   │   ├── reports/
-│   │   └── users/
-│   │
-│   ├── alembic/
-│   │   └── versions/
-│   │
-│   ├── tests/
-│   ├── Dockerfile
-│   ├── pyproject.toml
-│   └── uv.lock
-│
-├── frontend/
-│   ├── app/
-│   ├── components/
-│   ├── public/
-│   └── ...
-│
-├── infrastructure/
-│   ├── docker/
-│   └── scripts/
-│
-├── mobile_ph/
-│
-├── docker-compose.yml
-├── .env.example
-├── .gitignore
-├── LICENSE
-└── README.md
-```
-
----
+Application features are being developed incrementally
 
 ## Development Requirements
 
 The following software is required for local development:
 
-* Windows 11 or another supported development OS
 * Docker Desktop
-* WSL 2 on Windows
+* WSL 2 (on Windows)
 * Python 3.13–3.14
 * `uv`
-* Git
 
-PostgreSQL and Redis do **not** need to be installed directly on the development machine. They run as Docker containers.
-
----
 
 ## Initial Setup
 
@@ -144,19 +81,7 @@ From the backend directory:
 cd backend
 ```
 
-Install/synchronize dependencies:
-
-```bash
-uv sync
-```
-
-Run the backend locally when needed:
-
-```bash
-uv run uvicorn app.main:app --reload
-```
-
-When using Docker Compose, the backend is normally started through:
+To run with docker:
 
 ```bash
 docker compose up -d backend
@@ -164,7 +89,7 @@ docker compose up -d backend
 
 ---
 
-## API Health Checks
+## API Checks
 
 Once the backend is running, the basic health endpoint is available at:
 

@@ -1,10 +1,9 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-// import { getCurrentUser, loginUser } from "@/lib/api";
 import { loginUser } from "@/lib/api";
 import { useAuth } from "@/components/auth/AuthProvider";
-
+import Link from "next/link";
 
 export default function LoginForm() {
     const [email, setEmail] = useState("");
@@ -42,7 +41,7 @@ export default function LoginForm() {
 
             // setMessage(`Logged in as ${user.email}`);
 
-            // Version 3 - with cookies and supported by frontend
+            // // Version 3 - with cookies and supported by frontend
             const user = await loginUser({
                 email,
                 password,
@@ -104,6 +103,15 @@ export default function LoginForm() {
                     onChange={(event) => setPassword(event.target.value)}
                     className="mt-2 w-full rounded-md border px-3 py-2"
                 />
+
+                <div className="mt-2 text-right">
+                    <Link 
+                        href="/forgot-password"
+                        className="text-sm underline"
+                    >
+                        Forgot password?
+                    </Link>
+                </div>
             </div>
 
             {error && (
