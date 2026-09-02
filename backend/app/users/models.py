@@ -36,14 +36,6 @@ class User(Base):
         nullable=False,
         default=AccountStatus.ACTIVE,
     )
-    # created_at: Mapped[datetime] = mapped_column(
-    #     DateTime(timezone=True),
-    #     nullable=False,
-    # )
-    # updated_at: Mapped[datetime] = mapped_column(
-    #     DateTime(timezone=True),
-    #     nullable=False,
-    # )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -81,11 +73,11 @@ class UserProfile(Base):
     )
     first_name: Mapped[str] = mapped_column(
         String(100),
-        nullable=False,
+        nullable=True,
     )
     last_name: Mapped[str] = mapped_column(
         String(100),
-        nullable=False,
+        nullable=True,
     )
     display_name: Mapped[str | None] = mapped_column(
         String(100),

@@ -39,8 +39,8 @@ def test_user_profile_table_configuration():
     assert columns.id.primary_key
     assert columns.user_id.unique
     assert not columns.user_id.nullable
-    assert not columns.first_name.nullable
-    assert not columns.last_name.nullable
+    assert columns.first_name.nullable
+    assert columns.last_name.nullable
     assert columns.display_name.nullable
     assert columns.bio.nullable
     assert columns.location.nullable
