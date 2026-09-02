@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { loginUser } from "@/lib/api";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function LoginForm() {
@@ -11,7 +12,9 @@ export default function LoginForm() {
     const [error, setError] = useState<string | null>(null);
     const [message, setMessage] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
+
     const { refreshUser } = useAuth();
+    const router = useRouter();
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -21,27 +24,7 @@ export default function LoginForm() {
         setSubmitting(true);
 
         try {
-            // // Version 1 - no cookies
-            // const tokenResponse = await loginUser({
-            //     email,
-            //     password,
-            // });
 
-            // const user = await getCurrentUser(
-            //     tokenResponse.access_token,
-            // );
-
-            // // Version 2 - with cookies but not handled in frontend
-            // await loginUser({
-            //     email,
-            //     password,
-            // });
-
-            // const user = await getCurrentUser();
-
-            // setMessage(`Logged in as ${user.email}`);
-
-            // // Version 3 - with cookies and supported by frontend
             const user = await loginUser({
                 email,
                 password,
@@ -50,6 +33,8 @@ export default function LoginForm() {
             await refreshUser();
 
             setMessage(`Logged in as ${user.email}`);
+
+            router.replace("/dashboard");
 
         } catch (error) {
             setError(
