@@ -40,6 +40,16 @@ export type ProfileUpdateRequest = {
     location?: string | null;
 };
 
+export type DashboardResponse = {
+    email: string;
+    display_name: string | null;
+    donation_total: number;
+    impact_score: number;
+    recent_activity: string[];
+    upcoming_events: string[];
+    favorite_charities: string[];
+};
+
 
 export async function registerUser(
     data: RegisterRequest,
@@ -139,7 +149,7 @@ export async function updateProfile(
         headers: {
             "Content-Type": "application/json",
         },
-        "credentials": "include",
+        credentials: "include",
         body: JSON.stringify(data),
     });
 
@@ -148,6 +158,22 @@ export async function updateProfile(
 
         throw new Error(
             body?.detail ?? "Unable to update profile.",
+        );
+    }
+
+    return response.json();
+}
+
+export async function getDashboard(): Promise<DashboardResponse> {
+    const response = await fetch(`${API_BASE_URL}/dashboard`, {
+        credentials: "include",
+    });
+
+    if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        
+        throw new Error(
+            body?.detail ?? "Unable to load dashboard.",
         );
     }
 
