@@ -3,8 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.auth.router import router as auth_router
+from app.users.router import router as profile_router
 from app.database import engine
-
 
 app = FastAPI(title="Impact Giving API")
 
@@ -20,6 +20,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(profile_router)
 
 @app.get("/health")
 def health_check():

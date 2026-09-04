@@ -13,6 +13,34 @@ export type RegisterRequest = {
     password: string;
 };
 
+export type LoginRequest = {
+    email: string;
+    password: string;
+};
+
+export type TokenResponse = {
+    access_token: string;
+    token_type: "bearer";
+};
+
+export type ProfileResponse = {
+    user_id: string;
+    first_name: string | null;
+    last_name: string | null;
+    display_name: string | null;
+    bio: string | null;
+    location: string | null;
+};
+
+export type ProfileUpdateRequest = {
+    first_name?: string | null;
+    last_name?: string | null;
+    display_name?: string | null;
+    bio?: string | null;
+    location?: string | null;
+};
+
+
 export async function registerUser(
     data: RegisterRequest,
 ): Promise<UserResponse> {
@@ -34,38 +62,7 @@ export async function registerUser(
     return response.json();
 }
 
-export type LoginRequest = {
-    email: string;
-    password: string;
-};
 
-export type TokenResponse = {
-    access_token: string;
-    token_type: "bearer";
-};
-
-// # version 1 - prior to cookies enabled
-// export async function loginUser(
-//     data: LoginRequest,
-// ): Promise<TokenResponse> {
-//     const response = await fetch(`${API_BASE_URL}/auth/login`, {
-//         method: "POST",
-//         headers: {
-//             "Content-Type" : "application/json",
-//         },
-//         body: JSON.stringify(data),
-//     });
-
-//     if (!response.ok) {
-//         const body = await response.json().catch(() => null);
-
-//         throw new Error(
-//             body?.detail ?? "Unable to log in.",
-//         );
-//     }
-
-//     return response.json();
-// }
 export async function loginUser(
     data: LoginRequest,
 ): Promise<UserResponse> {
@@ -89,6 +86,7 @@ export async function loginUser(
     return response.json();
 }
 
+
 export async function getCurrentUser(): Promise<UserResponse> {
     const response = await fetch(`${API_BASE_URL}/auth/me`, {
         credentials: "include",
@@ -105,6 +103,7 @@ export async function getCurrentUser(): Promise<UserResponse> {
     return response.json();
 }
 
+
 export async function logoutUser(): Promise<void>{
     const response = await fetch(`${API_BASE_URL}/auth/logout`, {
         method : "POST",
@@ -114,4 +113,43 @@ export async function logoutUser(): Promise<void>{
     if (!response.ok){
         throw new Error("Unable to log out.");
     }
+}
+
+
+export async function getProfile(): Promise<ProfileResponse> {
+    const response = await fetch(`${API_BASE_URL}/profile`, {
+        credentials: "include",
+    });
+    if (!response.ok) {
+        const body = await response.json().catch(() => null);
+
+        throw new Error(
+            body?.detail ?? "Unable to load profile.",
+        );
+    }
+
+    return response.json();
+}
+
+export async function updateProfile(
+    data: ProfileUpdateRequest,
+): Promise<ProfileResponse> {
+    const response = await fetch(`${API_BASE_URL}/profile`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        "credentials": "include",
+        body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+        const body = await response.json().catch(() => null);
+
+        throw new Error(
+            body?.detail ?? "Unable to update profile.",
+        );
+    }
+
+    return response.json();
 }

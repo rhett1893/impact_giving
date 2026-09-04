@@ -68,32 +68,6 @@ async def register(
 
     return user
 
-# # Login before cookies
-# @router.post(
-#     "/login",
-#     response_model=TokenResponse,
-# )
-# async def login(
-#     payload : LoginRequest,
-#     session: AsyncSession = Depends(get_db_session),
-# ):
-#     try:
-#         user = await authenticate_user(
-#             session,
-#             email = payload.email,
-#             password = payload.password,
-#         )
-#     except InvalidCredentialsError:
-#         raise HTTPException(
-#             status_code = status.HTTP_401_UNAUTHORIZED,
-#             detail = "Invalid email or password.",
-#         )
-
-#     access_token = create_access_token(user.id)
-
-#     return TokenResponse(
-#         access_token = access_token,
-#     )
 
 # CIRCLE-BACK --- need to CREATE SECURE HTTPS COOKIES -- THESE ARE FOR LOCAL NETWORK ONLY! LOCAL ONLY!
 @router.post(
@@ -119,9 +93,6 @@ async def login(
 
     access_token = create_access_token(user.id)
 
-    # return TokenResponse(
-    #     access_token = access_token,
-    # )
     response.set_cookie(
         key = AUTH_COOKIE_NAME,
         value = access_token,
@@ -134,36 +105,6 @@ async def login(
 
     return user
 
-# # type 1 - before cookies were enabled
-# async def get_current_user(
-#         credentials : HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-#         session : AsyncSession = Depends(get_db_session),
-# ) -> User:
-#     if credentials is None:
-#         raise HTTPException(
-#             status_code = status.HTTP_401_UNAUTHORIZED,
-#             detail = "Authentication required.",
-#         )
-
-#     try:
-#         user_id = decode_access_token(credentials.credentials)
-#     except Exception:
-#         raise HTTPException(
-#             status_code = status.HTTP_401_UNAUTHORIZED,
-#             detail = "Invalid or expired token.",
-#         )
-#     result = await session.execute(
-#         select(User).where(User.id == user_id)
-#     )
-#     user = result.scalar_one_or_none()
-
-#     if user is None:
-#         raise HTTPException(
-#             status_code=status.HTTP_401_UNAUTHORIZED,
-#             detail = "Invalid or expired token.",
-#         )
-
-#     return user
 
 async def get_current_user(
     access_token: str | None = Cookie(
