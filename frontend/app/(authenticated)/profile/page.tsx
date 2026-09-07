@@ -1,14 +1,12 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { getProfile, ProfileResponse, updateProfile } from "@/lib/api";
 
 export default function ProfilePage() {
-    const { user, loading } = useAuth();
-    const router = useRouter();
+\   const { user } = useAuth();
     const [ profile, setProfile ] = useState<ProfileResponse | null >(null);
     const [ profileLoading, setProfileLoading ] = useState(true);
     const [ error, setError ] = useState<string | null>(null);
@@ -23,15 +21,6 @@ export default function ProfilePage() {
     const [ location, setLocation ] = useState("");
 
     useEffect(() => {
-        if (loading) {
-            return;
-        }
-        
-        if (user == null) {
-            router.replace("/login");
-            return;
-        }
-
         async function loadProfile() {
             try {
                 setError(null);
@@ -55,7 +44,7 @@ export default function ProfilePage() {
         }
 
         void loadProfile();
-    }, [loading, user, router]);
+    }, []);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -87,7 +76,7 @@ export default function ProfilePage() {
         }
     }
 
-    if (loading || profileLoading) {
+    if (profileLoading) {
         return (
             <main className="flex-1 px-6 py-8">
                 <div className="mx-auto max-w-4xl">
