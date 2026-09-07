@@ -3,10 +3,14 @@
 import { FormEvent, useEffect, useState } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
-import { getProfile, ProfileResponse, updateProfile } from "@/lib/api";
+import { 
+    getProfile, 
+    ProfileResponse, 
+    updateProfile, 
+    ProfileUpdateRequest
+} from "@/lib/api";
 
 export default function ProfilePage() {
-    const { user } = useAuth();
     const [ profile, setProfile ] = useState<ProfileResponse | null >(null);
     const [ profileLoading, setProfileLoading ] = useState(true);
     const [ error, setError ] = useState<string | null>(null);
@@ -46,34 +50,63 @@ export default function ProfilePage() {
         void loadProfile();
     }, []);
 
+
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+
+        if (profile == null) { return; }
+
+        const updates: ProfileUpdateRequest = {};
+
+        const normalizedFirstName = firstName || null;
+        const normalizedLastName = lastName || null;
+        const normalizedDisplayName = displayName || null;
+        const normalizedBio = bio || null;
+        const normalizedLocation = location || null;
+
+        if (normalizedFirstName !== profile.first_name) {
+            updates.first_name = normalizedFirstName;
+        }
+
+        if (normalizedLastName !== profile.last_name) {
+            updates.last_name = normalizedLastName;
+        }
+
+        if (normalizedDisplayName !== profile.display_name) {
+            updates.display_name = normalizedDisplayName;
+        }
+
+        if (normalizedBio !== profile.bio) {
+            updates.bio = normalizedBio;
+        }
+
+        if (normalizedLocation !== profile.location) {
+            updates.location = normalizedLocation;
+        }
+
+        if (Object.keys(updates).length === 0) {
+            setMessage("No changes to save.");
+            return;
+        }
 
         setSaving(true);
         setError(null);
         setMessage(null);
 
         try {
-            const updatedProfile = await updateProfile({
-                first_name: firstName || null,
-                last_name: lastName || null,
-                display_name: displayName || null,
-                bio: bio || null,
-                location: location || null,
-
-            });
-            
+            const updatedProfile = await updateProfile(updates);
             setProfile(updatedProfile);
             setMessage("Profile updated.");
-            
         } catch (err) {
-            setError (
-                err instanceof Error ? err.message : "Unable to update profile.",
+            setError(
+                err instanceof Error 
+                ? err.message 
+                 : "Unable to update profile."
             );
-
         } finally {
             setSaving(false);
         }
+
     }
 
     if (profileLoading) {
@@ -86,9 +119,6 @@ export default function ProfilePage() {
         );
     }
 
-    if (user == null) {
-        return null;
-    }
 
     if (error != null && profile == null) {
         return (
