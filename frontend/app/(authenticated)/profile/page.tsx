@@ -6,7 +6,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { getProfile, ProfileResponse, updateProfile } from "@/lib/api";
 
 export default function ProfilePage() {
-\   const { user } = useAuth();
+    const { user } = useAuth();
     const [ profile, setProfile ] = useState<ProfileResponse | null >(null);
     const [ profileLoading, setProfileLoading ] = useState(true);
     const [ error, setError ] = useState<string | null>(null);
