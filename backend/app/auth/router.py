@@ -106,39 +106,6 @@ async def login(
     return user
 
 
-# async def get_current_user(
-#     access_token: str | None = Cookie(
-#         default = None,
-#         alias = AUTH_COOKIE_NAME,
-#     ),
-#     session: AsyncSession = Depends(get_db_session),
-# ) -> User:
-#     if access_token is None:
-#         raise HTTPException(
-#             status_code=status.HTTP_401_UNAUTHORIZED,
-#             detail = "Authentication required.",
-#         )
-#     try:
-#         user_id = decode_access_token(access_token)
-#     except Exception:
-#         raise HTTPException(
-#             status_code=status.HTTP_401_UNAUTHORIZED,
-#             detail = "Invalid or expired token.",
-#         )
-#     result = await session.execute(
-#         select(User).where(User.id == user_id)
-#     )
-
-#     user = result.scalar_one_or_none()
-
-#     if user is None:
-#         raise HTTPException(
-#             status_code = status.HTTP_401_UNAUTHORIZED,
-#             detail = "Invalid or expired token.",
-#         )
-#     return user
-
-
 @router.post(
     "/logout",
     status_code = status.HTTP_204_NO_CONTENT,

@@ -12,6 +12,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.database import Base
 from app.models import HealthCheck
 from app.users.models import DonorProfile, User, UserProfile
+from app.organizations.models import Organization
 
 config = context.config
 
