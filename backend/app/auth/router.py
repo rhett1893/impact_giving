@@ -1,6 +1,5 @@
 from fastapi import (
     APIRouter, 
-    Cookie, 
     Depends, 
     HTTPException, 
     Response, 
@@ -10,7 +9,6 @@ from fastapi import (
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from sqlalchemy import select
 
 from app.auth.schemas import (
     RegisterRequest, 
@@ -19,18 +17,23 @@ from app.auth.schemas import (
     # TokenResponse,
 )
 
-from app.auth.security import create_access_token, decode_access_token
+from app.auth.security import create_access_token
 from app.auth.service import (
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,
     authenticate_user,
     register_user,
 )
-from app.database import AsyncSessionLocal 
+
+from app.auth.dependencies import (
+    AUTH_COOKIE_NAME,
+    get_current_user,
+    get_db_session,
+)
+
 from app.users.models import User
 
 # CIRCLE-BACK  --- these should be env variables
-AUTH_COOKIE_NAME = "impact_giving_access_token"
 AUTH_COOKIE_MAX_AGE = 30 * 60
 
 router = APIRouter(
@@ -41,9 +44,6 @@ router = APIRouter(
 # replaced with cookies 
 # bearer_scheme = HTTPBearer(auto_error = False)
 
-async def get_db_session():
-    async with AsyncSessionLocal() as session:
-        yield session
 
 @router.post(
     "/register",
@@ -106,37 +106,37 @@ async def login(
     return user
 
 
-async def get_current_user(
-    access_token: str | None = Cookie(
-        default = None,
-        alias = AUTH_COOKIE_NAME,
-    ),
-    session: AsyncSession = Depends(get_db_session),
-) -> User:
-    if access_token is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail = "Authentication required.",
-        )
-    try:
-        user_id = decode_access_token(access_token)
-    except Exception:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail = "Invalid or expired token.",
-        )
-    result = await session.execute(
-        select(User).where(User.id == user_id)
-    )
+# async def get_current_user(
+#     access_token: str | None = Cookie(
+#         default = None,
+#         alias = AUTH_COOKIE_NAME,
+#     ),
+#     session: AsyncSession = Depends(get_db_session),
+# ) -> User:
+#     if access_token is None:
+#         raise HTTPException(
+#             status_code=status.HTTP_401_UNAUTHORIZED,
+#             detail = "Authentication required.",
+#         )
+#     try:
+#         user_id = decode_access_token(access_token)
+#     except Exception:
+#         raise HTTPException(
+#             status_code=status.HTTP_401_UNAUTHORIZED,
+#             detail = "Invalid or expired token.",
+#         )
+#     result = await session.execute(
+#         select(User).where(User.id == user_id)
+#     )
 
-    user = result.scalar_one_or_none()
+#     user = result.scalar_one_or_none()
 
-    if user is None:
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Invalid or expired token.",
-        )
-    return user
+#     if user is None:
+#         raise HTTPException(
+#             status_code = status.HTTP_401_UNAUTHORIZED,
+#             detail = "Invalid or expired token.",
+#         )
+#     return user
 
 
 @router.post(

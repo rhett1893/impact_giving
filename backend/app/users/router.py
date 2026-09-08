@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.router import get_current_user, get_db_session
+from app.auth.dependencies import get_current_user, get_db_session
 from app.users.models import User
 from app.users.schemas import ProfileResponse, ProfileUpdateRequest
 from app.users.service import get_user_profile, update_user_profile

@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col bg-background text-foreground">
-      <section className="flex min-h-[calc(80vh-4rem)] items-center justify-center px-6 py-20">
+      <section className="flex min-h-[calc(80vh-4rem)] items-center justify-center bg-hero-surface px-6 py-20">
         <div className="mx-auto max-w-4xl text-center">
           <p className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-primary">
             Giving with measurable impact

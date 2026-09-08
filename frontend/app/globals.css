@@ -20,6 +20,7 @@
   --contrast-surface: #1f2937;
   --contrast-foreground: #f9fafb;
   --nav-hover: #1f2937;
+  --hero-surface: #f1f5f9;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -38,9 +39,10 @@
     --nav-muted: #cbd5e1;
     --nav-border: #1e293b;
 
-    --contrast-surface: #111827;
+    --contrast-surface: #0b1220;
     --contrast-foreground: #f9fafb;
     --nav-hover: #1e293b;
+    --hero-surface: #263244;
   }
 }
 
@@ -62,6 +64,7 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --color-nav-hover: var(--nav-hover);
+  --color-hero-surface: var(--hero-surface);
 }
 
 

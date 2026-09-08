@@ -28,18 +28,18 @@ export default function ProfileDropdown() {
             <button 
                 type="button"
                 onClick={() => setOpen((value) => !value)}
-                className="rounded-md border px-3 py-2"
+                className="rounded-md border border-nav-border px-3 py-2 text-nav-foreground transition hover:bg-nav-hover"
             >
                 {user.email}
             </button>
 
             {open && (
-                <div className="absolute right-0 mt-2 w-64 rounded-md border bg-white p-4 shadow-lg">
-                    <p className="text-sm font-medium text-blue-600">
+                <div className="absolute right-0 mt-2 w-64 rounded-md border border-border bg-surface p-4 text-foreground shadow-lg">
+                    <p className="text-sm font-medium text-primary">
                         {user.email}
                     </p>
 
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-1 text-xs text-muted-foreground">
                         {user.role}
                     </p>
 
@@ -47,7 +47,7 @@ export default function ProfileDropdown() {
                         type="button"
                         onClick={handleLogout}
                         disabled={loggingOut}
-                        className="mt-4 w-full rounded-md bg-black px-3 py-2 text-sm text-white disabled:opacity-50"
+                        className="mt-4 w-full rounded-md bg-primary px-3 py-2 text-sm font-medium text-white transition hover:bg-primary-hover disabled:opacity-50"
                     >
                             {loggingOut ? "Logging out..." : "Log out"}
                     </button>
