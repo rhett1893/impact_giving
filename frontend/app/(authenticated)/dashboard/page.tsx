@@ -39,7 +39,7 @@ export default function DashboardPage() {
 
     if (dashboardLoading) {
         return (
-            <main className="flex-1 px-6 py-8">
+            <main className="flex-1 bg-background px-6 py-8 text-foreground">
                 <div className="mx-auto max-w-7xl">
                     <p>Loading dashboard...</p>
                 </div>
@@ -53,9 +53,9 @@ export default function DashboardPage() {
 
     if (error != null){
         return (
-            <main className="flex-1 px-6 py-8">
+            <main className="flex-1 bg-background px-6 py-8 text-foreground">
                 <div className="mx-auto max-w-7xl">
-                    <p>{error}</p>
+                    <p className="text-sm text-red-600">{error}</p>
                 </div>
             </main>
         );
@@ -68,14 +68,14 @@ export default function DashboardPage() {
     const welcomeName = dashboard.display_name ?? dashboard.email;
 
     return (
-        <main className="flex-1 px-6 py-8">
+        <main className="flex-1 bg-background px-6 py-8 text-foreground">
             <div className="mx-auto max-w-7xl">
 
                 <h1 className="text-3xl font-semibold">
                     Welcome, {welcomeName}
                 </h1>
 
-                <p className="mt-2 text-sm text-gray-600">
+                <p className="mt-2 text-sm text-muted-foreground">
                     Here&apos;s an overview of your giving activity.
                 </p>
                 
@@ -107,7 +107,7 @@ export default function DashboardPage() {
                         emptyMessage="No favorite charities."
                     />
                 </div>
-        </div>
+            </div>
         </main>
     );
 }

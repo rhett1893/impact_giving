@@ -19,18 +19,19 @@ export default function DashboardNav({ mobile = false }: DashboardNavProps) {
         <nav className={mobile ? "flex gap-4" : "space-y-2"}>
             {links.map((link) => {
                 const active = pathname === link.href;
+
                 return (
                     <Link
                         key={link.href}
                         href={link.href}
-                        className={ 
+                        className={
                             mobile
-                            ? active
-                                ? "rounded-md bg-blue-100 px-3 py-2 text-sm font-semibold text-blue-800"
-                                : "rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900"
-                            : active
-                                ? "block rounded-md bg-blue-100 px-3 py-2 font-medium text-blue-800"
-                                : "block rounded-md px-3 py-2 text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+                                ? active
+                                    ? "rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white"
+                                    : "rounded-md px-3 py-2 text-sm font-medium text-nav-muted transition hover:bg-nav-hover hover:text-nav-foreground"
+                                : active
+                                    ? "block rounded-md bg-primary px-3 py-2 font-medium text-white"
+                                    : "block rounded-md px-3 py-2 text-nav-muted transition hover:bg-nav-hover hover:text-nav-foreground"
                         }
                     >
                         {link.label}

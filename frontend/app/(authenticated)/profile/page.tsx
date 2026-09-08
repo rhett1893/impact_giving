@@ -2,7 +2,6 @@
 
 import { FormEvent, useEffect, useState } from "react";
 
-import { useAuth } from "@/components/auth/AuthProvider";
 import { 
     getProfile, 
     ProfileResponse, 
@@ -111,7 +110,7 @@ export default function ProfilePage() {
 
     if (profileLoading) {
         return (
-            <main className="flex-1 px-6 py-8">
+            <main className="flex-1 bg-background px-6 py-8 text-foreground">
                 <div className="mx-auto max-w-4xl">
                     <p>Loading profile...</p>
                 </div>
@@ -122,9 +121,9 @@ export default function ProfilePage() {
 
     if (error != null && profile == null) {
         return (
-            <main className="flex-1 px-6 py-8">
+            <main className="flex-1 bg-background px-6 py-8 text-foreground">
                 <div className="mx-auto max-w-4xl">
-                    <p>{error}</p>
+                    <p className="text-sm text-red-600">{error}</p>
                 </div>
             </main>
 
@@ -136,54 +135,60 @@ export default function ProfilePage() {
     }
 
     return (
-        <main className="flex-1 px-6 py-8">
+        <main className="flex-1 bg-background px-6 py-8 text-foreground">
             <div className="mx-auto max-w-4xl">
                 <h1 className="text-3xl font-semibold">
                     Your Profile
                 </h1>
 
+                <p className="mt-2 text-sm text-muted-foreground">
+                    Manage the information associated with your Impact Giving profile.
+                </p>
+
                 <form 
                     onSubmit={handleSubmit}
-                    className="mt-8 space-y-6"
+                    className="mt-8 space-y-6 rounded-xl border border-border bg-surface p-8 shadow-sm"
                 >
-                    <div>
-                        <label
-                            htmlFor="firstName"
-                            className="block text-sm font-medium"
-                        >
-                            First name 
-                        </label>
+                    <div className="grid gap-6 md:grid-cols-2">
+                        <div>
+                            <label
+                                htmlFor="firstName"
+                                className="block text-sm font-medium text-foreground"
+                            >
+                                First name 
+                            </label>
 
-                        <input 
-                            id="firstName"
-                            type="text"
-                            value={firstName}
-                            onChange={(event) => setFirstName(event.target.value)}
-                            className="mt-2 w-full rounded-md border px-3 py-2"
-                        />
-                    </div>
+                            <input 
+                                id="firstName"
+                                type="text"
+                                value={firstName}
+                                onChange={(event) => setFirstName(event.target.value)}
+                                className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+                            />
+                        </div>
 
-                    <div>
-                        <label
-                            htmlFor="lastName"
-                            className="block text-sm font-medium"
-                        >
-                            Last name 
-                        </label>
+                        <div>
+                            <label
+                                htmlFor="lastName"
+                                className="block text-sm font-medium text-foreground"
+                            >
+                                Last name 
+                            </label>
 
-                        <input 
-                            id="lastName"
-                            type="text"
-                            value={lastName}
-                            onChange={(event) => setLastName(event.target.value)}
-                            className="mt-2 w-full rounded-md border px-3 py-2"
-                        />
+                            <input 
+                                id="lastName"
+                                type="text"
+                                value={lastName}
+                                onChange={(event) => setLastName(event.target.value)}
+                                className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
+                            />
+                        </div>
                     </div>
 
                     <div>
                         <label
                             htmlFor="displayName"
-                            className="block text-sm font-medium"
+                            className="block text-sm font-medium text-foreground"
                         >
                             Display name 
                         </label>
@@ -193,14 +198,14 @@ export default function ProfilePage() {
                             type="text"
                             value={displayName}
                             onChange={(event) => setDisplayName(event.target.value)}
-                            className="mt-2 w-full rounded-md border px-3 py-2"
+                            className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
                         />
                     </div>
 
                     <div>
                         <label
                             htmlFor="bio"
-                            className="block text-sm font-medium"
+                            className="block text-sm font-medium text-foreground"
                         >
                             Bio 
                         </label>
@@ -210,14 +215,14 @@ export default function ProfilePage() {
                             value={bio}
                             onChange={(event) => setBio(event.target.value)}
                             rows={5}
-                            className="mt-2 w-full rounded-md border px-3 py-2"
+                            className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
                         />
                     </div>
 
                     <div>
                         <label
                             htmlFor="location"
-                            className="block text-sm font-medium"
+                            className="block text-sm font-medium text-foreground"
                         >
                             Location 
                         </label>
@@ -227,7 +232,7 @@ export default function ProfilePage() {
                             type="text"
                             value={location}
                             onChange={(event) => setLocation(event.target.value)}
-                            className="mt-2 w-full rounded-md border px-3 py-2"
+                            className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
                         />
                     </div>
 
@@ -246,7 +251,7 @@ export default function ProfilePage() {
                     <button 
                         type="submit"
                         disabled={saving}
-                        className="rounded-md border px-4 py-2 disabled:opacity-50"
+                        className="rounded-md bg-primary px-4 py-2 font-medium text-white transition hover:bg-primary-hover disabled:opacity-50"
                     >
                         {saving ? "Saving..." : "Save profile"}
                     </button>

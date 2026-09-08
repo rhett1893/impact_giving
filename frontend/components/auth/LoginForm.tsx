@@ -67,7 +67,7 @@ export default function LoginForm() {
                     autoComplete="email"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    className="mt-2 w-full rounded-md border px-3 py-2"
+                    className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
                 />
             </div>
 
@@ -86,13 +86,13 @@ export default function LoginForm() {
                     autoComplete="current-password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    className="mt-2 w-full rounded-md border px-3 py-2"
+                    className="mt-2 w-full rounded-md border border-border bg-background px-3 py-2 text-foreground"
                 />
 
                 <div className="mt-2 text-right">
                     <Link 
                         href="/forgot-password"
-                        className="text-sm underline"
+                        className="text-sm text-primary hover:underline"
                     >
                         Forgot password?
                     </Link>
@@ -114,7 +114,7 @@ export default function LoginForm() {
             <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-md bg-black px-4 py-2 text-white disabled:opacity-50"
+                className="w-full rounded-md bg-primary px-4 py-2 font-medium text-white transition hover:bg-primary-hover disabled:opacity-50"
             >
                 {submitting ? "Logging in..." : "Log in"}
             </button>
