@@ -55,7 +55,7 @@ async def require_admin(
     if user.role != UserRole.ADMIN:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Access denied. Administrator privileges required.",
+            detail="Administrator access required.",
         )
     return user
 

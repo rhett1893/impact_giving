@@ -1,0 +1,278 @@
+from uuid import UUID
+from fastapi import HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+from datetime import datetime, timezone
+
+from .enums import OrganizationStatus
+from .models import Organization, Tag
+from .schemas import OrganizationCreate, OrganizationUpdate
+from app.users.models import User
+
+
+def generate_slug(name: str) -> str:
+    return "-".join(
+        part for part in name.lower().strip().replace("_", " ").split()
+    )
+
+async def generate_unique_slug(
+    session: AsyncSession,
+    name: str,
+    exclude_organization_id: UUID | None = None,
+) -> str:
+    base_slug = generate_slug(name)
+    slug = base_slug
+    suffix = 2
+
+    while True:
+        query = select(Organization.id).where(
+            Organization.slug == slug
+        )
+
+        if exclude_organization_id is not None:
+            query = query.where(
+                Organization.id != exclude_organization_id
+            )
+
+        result = await session.execute(query)
+        if result.scalar_one_or_none() is None:
+            return slug
+        slug = f"{base_slug}-{suffix}"
+        suffix += 1
+
+    
+async def get_tags_by_ids(
+    session: AsyncSession,
+    tag_ids: list[UUID],
+) -> list[Tag]:
+    if not tag_ids:
+        return []
+
+    result = await session.execute(
+        select(Tag).where(Tag.id.in_(tag_ids))
+    )
+    tags = list(result.scalars().all())
+
+    if len(tags) != len(set(tag_ids)):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="One or more tag IDs are invalid.",
+        )
+
+    return tags
+
+async def get_organization_by_id(
+    session: AsyncSession,
+    organization_id: UUID,
+) -> Organization:
+    result = await session.execute(
+        select(Organization)
+        .options(selectinload(Organization.tags))
+        .where(Organization.id == organization_id)
+    )
+
+    organization = result.scalar_one_or_none()
+
+    if organization is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Organization not found.",
+        )
+
+    return organization
+
+
+async def create_organization(
+    session: AsyncSession,
+    payload: OrganizationCreate,
+) -> Organization:
+    tags = await get_tags_by_ids(session, payload.tag_ids)
+
+    slug = await generate_unique_slug(
+        session,
+        payload.name,
+    )
+
+    organization = Organization(
+        name=payload.name,
+        slug=slug,
+        description=payload.description,
+        mission=payload.mission,
+        website_url=payload.website_url,
+        logo_url=payload.logo_url,
+        city=payload.city,
+        state=payload.state,
+        country=payload.country,
+        organization_type=payload.organization_type,
+        tags=tags
+    )
+
+    session.add(organization)
+    await session.commit()
+    await session.refresh(
+        organization,
+        attribute_names=["tags"],
+    )
+
+    return organization
+
+async def update_organization(
+    session: AsyncSession,
+    organization: Organization,
+    payload: OrganizationUpdate,
+) -> Organization:
+    update_data = payload.model_dump(exclude_unset=True)
+    tag_ids = update_data.pop("tag_ids", None)
+    for field, value in update_data.items():
+        setattr(organization, field, value)
+
+    if "name" in update_data:
+        organization.slug = await generate_unique_slug(
+            session,
+            organization.name,
+            exclude_organization_id=organization.id,
+        )
+
+    if tag_ids is not None:
+        organization.tags = await get_tags_by_ids(session, tag_ids)
+
+    await session.commit()
+    await session.refresh(
+            organization,
+            attribute_names=["tags"],
+    )
+    return organization
+
+async def approve_organization(
+    session: AsyncSession,
+    organization: Organization,
+    admin_user: User,
+) -> Organization:
+    validate_status_transition(
+        organization.status,
+        OrganizationStatus.APPROVED,
+    )
+    organization.status = OrganizationStatus.APPROVED
+    organization.approved_at = datetime.now(timezone.utc)
+    organization.approved_by_user_id = admin_user.id
+
+    await session.commit()
+    await session.refresh(
+        organization,
+        attribute_names=["tags"],
+    )
+    return organization
+
+async def reject_organization(
+    session: AsyncSession,
+    organization: Organization, 
+) -> Organization:
+    validate_status_transition(
+        organization.status,
+        OrganizationStatus.REJECTED,
+    )
+    organization.status = OrganizationStatus.REJECTED
+    organization.approved_at = None
+    organization.approved_by_user_id = None
+
+    await session.commit()
+    await session.refresh(
+        organization,
+        attribute_names=["tags"],
+    )
+
+    return organization
+
+async def suspend_organization(
+    session: AsyncSession,
+    organization: Organization, 
+) ->  Organization:
+    validate_status_transition(
+        organization.status,
+        OrganizationStatus.SUSPENDED,
+    )
+    organization.status = OrganizationStatus.SUSPENDED
+
+    await session.commit()
+    await session.refresh(
+        organization,
+        attribute_names=["tags"],
+    )
+
+    return organization
+
+async def list_approved_organizations(
+    session: AsyncSession,
+) -> list[Organization]:
+    result = await session.execute(
+        select(Organization)
+        .options(selectinload(Organization.tags))
+        .where(
+            Organization.status == OrganizationStatus.APPROVED
+        )
+        .order_by(Organization.name)
+    )
+
+    return list(result.scalars().all())
+
+async def get_approved_organization_by_slug(
+    session: AsyncSession,
+    slug: str,
+) -> Organization:
+    result = await session.execute(
+        select(Organization)
+        .options(selectinload(Organization.tags))
+        .where(
+            Organization.slug == slug,
+            Organization.status == OrganizationStatus.APPROVED,
+        )
+    )
+
+    organization = result.scalar_one_or_none()
+
+    if organization is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Organization not found.",
+        )
+
+    return organization
+
+async def list_all_organizations(
+    session: AsyncSession,
+) -> list[Organization]:
+    result = await session.execute(
+        select(Organization)
+        .options(selectinload(Organization.tags))
+        .order_by(Organization.name)
+    )
+
+    return list(result.scalars().all())
+
+def validate_status_transition(
+    current_status: OrganizationStatus,
+    target_status: OrganizationStatus,
+) -> None:
+    allowed_transitions = {
+        OrganizationStatus.PENDING: {
+            OrganizationStatus.APPROVED,
+            OrganizationStatus.REJECTED,
+        },
+        OrganizationStatus.APPROVED: {
+            OrganizationStatus.SUSPENDED,
+        },
+        OrganizationStatus.SUSPENDED: {
+            OrganizationStatus.APPROVED,
+        },
+        OrganizationStatus.REJECTED: set(),
+    }
+
+    if target_status not in allowed_transitions[current_status]:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"Cannot transition organization from "
+                f"{current_status.value} to {target_status.value}."
+            ),
+        )
