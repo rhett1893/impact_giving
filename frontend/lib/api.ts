@@ -50,6 +50,45 @@ export type DashboardResponse = {
     favorite_charities: string[];
 };
 
+export type OrganizationStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "suspended";
+
+export type OrganizationType =
+  | "nonprofit"
+  | "foundation"
+  | "community_organization"
+  | "religious_organization"
+  | "government_program"
+  | "other";
+
+export type OrganizationTag = {
+  id: string;
+  name: string;
+  slug: string;
+};
+
+export type OrganizationResponse = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  mission: string | null;
+  website_url: string | null;
+  logo_url: string | null;
+  city: string | null;
+  state: string | null;
+  country: string;
+  organization_type: OrganizationType;
+  status: OrganizationStatus;
+  tags: OrganizationTag[];
+  approved_at: string | null;
+  approved_by_user_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
 
 export async function registerUser(
     data: RegisterRequest,
