@@ -21,3 +21,21 @@ export async function getApprovedOrganizations(): Promise<OrganizationResponse[]
     }
     return response.json();
 }
+
+export async function getApprovedOrganizationBySlug(
+  slug: string,
+): Promise<OrganizationResponse | null> {
+  const response = await serverApiFetch(
+    `/organizations/${encodeURIComponent(slug)}`,
+  );
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new Error("Unable to load organization.");
+  }
+
+  return response.json();
+}

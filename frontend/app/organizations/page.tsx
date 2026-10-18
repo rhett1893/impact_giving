@@ -1,4 +1,5 @@
 import { getApprovedOrganizations } from "@/lib/server-api";
+import OrganizationCard from "@/components/organizations/OrganizationCard";
 
 export default async function OrganizationsPage() {
   const organizations = await getApprovedOrganizations();
@@ -27,27 +28,12 @@ export default async function OrganizationsPage() {
             </p>
           </div>
         ) : (
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid w-full grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {organizations.map((organization) => (
-              <article
+              <OrganizationCard
                 key={organization.id}
-                className="rounded-lg border border-border bg-surface p-6"
-              >
-                <h2 className="text-xl font-semibold">
-                  {organization.name}
-                </h2>
-
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {[organization.city, organization.state]
-                    .filter(Boolean)
-                    .join(", ")}
-                </p>
-
-                <p className="mt-4 text-sm leading-6">
-                  {organization.description ??
-                    "No description available."}
-                </p>
-              </article>
+                organization={organization}
+              />
             ))}
           </div>
         )}

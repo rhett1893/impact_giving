@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 type DashboardNavProps = {
     mobile?: boolean;
@@ -9,10 +10,14 @@ type DashboardNavProps = {
 
 export default function DashboardNav({ mobile = false }: DashboardNavProps) {
     const pathname = usePathname();
+    const { user } = useAuth();
 
     const links = [
         { href: "/dashboard", label: "Dashboard" },
         { href: "/profile", label: "Profile" },
+        ...(user?.role === "admin"
+            ? [{ href: "/admin/organizations", label: "Manage Organizations" }]
+            : []),
     ];
 
     return (

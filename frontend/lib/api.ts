@@ -90,6 +90,27 @@ export type OrganizationResponse = {
   updated_at: string;
 };
 
+export type AdminOrganizationAction = 
+    | "approve"
+    | "reject"
+    | "suspend";
+
+export type OrganizationCreateRequest = {
+    name: string;
+    description?: string | null;
+    mission?: string | null;
+    website_url?: string | null;
+    logo_url?: string | null;
+    city?: string | null;
+    state?: string | null;
+    country?: string;
+    organization_type?: OrganizationType;
+    tag_ids?: string[];
+};
+
+export type OrganizationUpdateRequest = 
+    Partial<OrganizationCreateRequest>;
+
 export async function registerUser(
     data: RegisterRequest,
 ): Promise<UserResponse> {
@@ -217,4 +238,116 @@ export async function getDashboard(): Promise<DashboardResponse> {
     }
 
     return response.json();
+}
+
+export async function getAdminOrganizations(): Promise<
+  OrganizationResponse[]
+> {
+  const response = await fetch(
+    `${API_BASE_URL}/admin/organizations`,
+    {
+      credentials: "include",
+      cache: "no-store",
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Unable to load admin organizations.");
+  }
+
+  return response.json();
+}
+
+export async function changeAdminOrganizationStatus(
+  organizationId: string,
+  action: AdminOrganizationAction,
+): Promise<OrganizationResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/admin/organizations/${organizationId}/${action}`,
+    {
+      method: "POST",
+      credentials: "include",
+    },
+  );
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+
+    throw new Error(
+        typeof body?.detail === "string"
+            ? body.detail
+            : `Unable to ${action} organization.`,
+    );
+  }
+
+  return response.json();
+}
+
+export async function createAdminOrganization(
+    data: OrganizationCreateRequest,
+): Promise<OrganizationResponse> {
+    const response = await fetch(`${API_BASE_URL}/admin/organizations`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+        const body = await response.json().catch(() => null);
+
+        throw new Error(
+            typeof body?.detail === "string"
+                ? body.detail
+                : "Unable to create organization.",
+        );
+    }
+
+    return response.json();
+}
+
+export async function updateAdminOrganization(
+    organizationId: string,
+    data: OrganizationUpdateRequest,
+): Promise<OrganizationResponse> {
+    const response = await fetch(`${API_BASE_URL}/admin/organizations/${organizationId}`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+        const body = await response.json().catch(() => null);
+
+        throw new Error(
+            typeof body?.detail === "string"
+                ? body.detail
+                : "Unable to update organization.",
+        );
+    }
+
+    return response.json();
+}
+
+export async function getAdminOrganization(
+  organizationId: string,
+): Promise<OrganizationResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/admin/organizations/${organizationId}`,
+    {
+      credentials: "include",
+      cache: "no-store",
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Unable to load organization.");
+  }
+
+  return response.json();
 }
