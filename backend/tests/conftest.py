@@ -32,17 +32,23 @@ async def setup_database():
 async def db_session():
     test_engine = create_async_engine(
         DATABASE_TEST_URL,
-        echo = False,
+        echo=False,
     )
 
-    TestSessionLocal = async_sessionmaker(
-        test_engine, 
-        class_= AsyncSession,
-        expire_on_commit = False, 
-    )
+    async with test_engine.connect() as connection:
+        transaction = await connection.begin()
 
-    async with TestSessionLocal() as session:
-        yield session
-        await session.rollback()
+        TestSessionLocal = async_sessionmaker(
+            bind=connection,
+            class_=AsyncSession,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
+
+        try:
+            async with TestSessionLocal() as session:
+                yield session
+        finally:
+            await transaction.rollback()
 
     await test_engine.dispose()

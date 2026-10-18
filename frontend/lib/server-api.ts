@@ -12,14 +12,33 @@ export async function serverApiFetch(
     });
 }
 
-import type { OrganizationResponse } from "./api";
+import type { 
+  OrganizationResponse,
+  OrganizationDirectoryFilters,
+ } from "./api";
 
-export async function getApprovedOrganizations(): Promise<OrganizationResponse[]> {
-    const response = await serverApiFetch("/organizations");
-    if (!response.ok) {
-        throw new Error("Unable to load organizations.");
+export async function getApprovedOrganizations(
+  filters: OrganizationDirectoryFilters = {},
+): Promise<OrganizationResponse[]> {
+  const params = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(filters)) {
+    if (value?.trim()) {
+      params.set(key, value.trim());
     }
-    return response.json();
+  }
+
+  const query = params.toString();
+
+  const response = await serverApiFetch(
+    query ? `/organizations?${query}` : "/organizations",
+  );
+
+  if (!response.ok) {
+    throw new Error("Unable to load organizations.");
+  }
+
+  return response.json();
 }
 
 export async function getApprovedOrganizationBySlug(

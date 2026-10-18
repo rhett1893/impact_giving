@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
+from .enums import OrganizationType
 
 from app.auth.dependencies import get_db_session
 
@@ -21,9 +22,21 @@ router = APIRouter(
     response_model=list[OrganizationResponse],
 )
 async def list_organizations(
+    search: str | None = Query(default=None, max_length=100),
+    city: str | None = Query(default=None, max_length=100),
+    state: str | None = Query(default=None, max_length=100),
+    organization_type: OrganizationType | None = None,
+    tag: str | None = Query(default=None, max_length=100),
     session: AsyncSession = Depends(get_db_session),
 ) -> list[OrganizationResponse]:
-    return await list_approved_organizations(session)
+    return await list_approved_organizations(
+        session,
+        search=search,
+        city=city,
+        state=state,
+        organization_type=organization_type,
+        tag=tag,
+    )
 
 @router.get(
     "/{slug}",

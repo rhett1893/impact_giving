@@ -1,12 +1,12 @@
 from uuid import UUID
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, or_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from sqlalchemy.exc import IntegrityError
 from datetime import datetime, timezone
 
-from .enums import OrganizationStatus
+from .enums import OrganizationStatus, OrganizationType
 from .models import Organization, Tag
 from .schemas import OrganizationCreate, OrganizationUpdate, TagCreate
 from app.users.models import User
@@ -62,7 +62,7 @@ async def create_tag(
 
     if not slug:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Tag name must contain letters or numbers.",
         )
 
@@ -260,19 +260,77 @@ async def suspend_organization(
 
     return organization
 
+
 async def list_approved_organizations(
     session: AsyncSession,
+    search: str | None = None,
+    city: str | None = None,
+    state: str | None = None,
+    organization_type: OrganizationType | None = None,
+    tag: str | None = None,
 ) -> list[Organization]:
-    result = await session.execute(
+    query = (
         select(Organization)
         .options(selectinload(Organization.tags))
         .where(
             Organization.status == OrganizationStatus.APPROVED
         )
-        .order_by(Organization.name)
     )
 
+    # Text search across name, description, and mission
+    if search and search.strip():
+        search_term = search.strip()
+
+        # Escape SQL LIKE wildcard characters
+        escaped_term = (
+            search_term
+            .replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        )
+
+        pattern = f"%{escaped_term}%"
+
+        query = query.where(
+            or_(
+                Organization.name.ilike(pattern, escape="\\"),
+                Organization.description.ilike(pattern, escape="\\"),
+                Organization.mission.ilike(pattern, escape="\\"),
+            )
+        )
+
+    # Case-insensitive exact city match
+    if city and city.strip():
+        query = query.where(
+            func.lower(Organization.city) == city.strip().lower()
+        )
+
+    # Case-insensitive exact state match
+    if state and state.strip():
+        query = query.where(
+            func.lower(Organization.state) == state.strip().lower()
+        )
+
+    # Organization type filter
+    if organization_type is not None:
+        query = query.where(
+            Organization.organization_type == organization_type
+        )
+
+    # Tag filter using the existing many-to-many relationship
+    if tag and tag.strip():
+        query = query.where(
+            Organization.tags.any(
+                Tag.slug == tag.strip().lower()
+            )
+        )
+
+    query = query.order_by(Organization.name)
+
+    result = await session.execute(query)
+
     return list(result.scalars().all())
+
 
 async def get_approved_organization_by_slug(
     session: AsyncSession,

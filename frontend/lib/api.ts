@@ -111,6 +111,14 @@ export type OrganizationCreateRequest = {
 export type OrganizationUpdateRequest = 
     Partial<OrganizationCreateRequest>;
 
+export type OrganizationDirectoryFilters = {
+  search?: string;
+  city?: string;
+  state?: string;
+  organization_type?: OrganizationType;
+  tag?: string;
+};
+
 export async function registerUser(
     data: RegisterRequest,
 ): Promise<UserResponse> {
@@ -359,6 +367,40 @@ export async function getOrganizationTags(): Promise<OrganizationTag[]> {
 
   if (!response.ok) {
     throw new Error("Unable to load organization tags.");
+  }
+
+  return response.json();
+}
+
+export async function getOrganizations(
+  filters: OrganizationDirectoryFilters = {},
+): Promise<OrganizationResponse[]> {
+  const params = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(filters)) {
+    if (value?.trim()) {
+      params.set(key, value.trim());
+    }
+  }
+
+  const queryString = params.toString();
+
+  const url = queryString
+    ? `${API_BASE_URL}/organizations?${queryString}`
+    : `${API_BASE_URL}/organizations`;
+
+  const response = await fetch(url, {
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+
+    throw new Error(
+      typeof body?.detail === "string"
+        ? body.detail
+        : "Unable to load organizations.",
+    );
   }
 
   return response.json();
