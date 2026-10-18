@@ -25,7 +25,6 @@ async def list_organizations(
 ) -> list[OrganizationResponse]:
     return await list_approved_organizations(session)
 
-
 @router.get(
     "/{slug}",
     response_model=OrganizationResponse,

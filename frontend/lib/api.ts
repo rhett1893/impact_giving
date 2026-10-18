@@ -351,3 +351,15 @@ export async function getAdminOrganization(
 
   return response.json();
 }
+
+export async function getOrganizationTags(): Promise<OrganizationTag[]> {
+  const response = await fetch(`${API_BASE_URL}/tags`, {
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error("Unable to load organization tags.");
+  }
+
+  return response.json();
+}

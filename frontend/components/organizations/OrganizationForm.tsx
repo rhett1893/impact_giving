@@ -1,10 +1,12 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import {
+  getOrganizationTags,
   type OrganizationCreateRequest,
+  type OrganizationTag,
   type OrganizationType,
 } from "@/lib/api";
 
@@ -36,6 +38,41 @@ export default function OrganizationForm({
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [availableTags, setAvailableTags] = useState<OrganizationTag[]>([]);
+  const [tagsLoading, setTagsLoading] = useState(true);
+  const [tagsError, setTagsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadTags() {
+      try {
+        const tags = await getOrganizationTags();
+
+        if (!cancelled) {
+          setAvailableTags(tags);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setTagsError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load organization tags.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setTagsLoading(false);
+        }
+      }
+    }
+
+    void loadTags();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function updateField<K extends keyof OrganizationCreateRequest>(
     field: K,
@@ -45,6 +82,21 @@ export default function OrganizationForm({
       ...current,
       [field]: value,
     }));
+  }
+
+  function toggleTag(tagId: string) {
+    setForm((current) => {
+      const selectedTags = current.tag_ids ?? [];
+
+      const updatedTags = selectedTags.includes(tagId)
+        ? selectedTags.filter((id) => id !== tagId)
+        : [...selectedTags, tagId];
+
+      return {
+        ...current,
+        tag_ids: updatedTags,
+      };
+    });
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -117,6 +169,48 @@ export default function OrganizationForm({
           ))}
         </select>
       </div>
+
+      <fieldset className="space-y-3">
+        <legend className="text-sm font-medium">
+          Organization Causes
+        </legend>
+
+        <p className="text-sm text-muted-foreground">
+          Select the causes this organization supports.
+        </p>
+
+        {tagsLoading ? (
+          <p className="text-sm text-muted-foreground">
+            Loading causes...
+          </p>
+        ) : tagsError ? (
+          <p role="alert" className="text-sm text-red-600">
+            {tagsError}
+          </p>
+        ) : availableTags.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No cause tags are available.
+          </p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {availableTags.map((tag) => (
+              <label
+                key={tag.id}
+                className="flex cursor-pointer items-center gap-3 rounded-md border border-border p-3 hover:bg-surface-muted"
+              >
+                <input
+                  type="checkbox"
+                  checked={(form.tag_ids ?? []).includes(tag.id)}
+                  onChange={() => toggleTag(tag.id)}
+                  className="h-4 w-4 accent-primary"
+                />
+
+                <span className="text-sm">{tag.name}</span>
+              </label>
+            ))}
+          </div>
+        )}
+      </fieldset>
 
       {(["mission", "description"] as const).map((field) => (
         <div key={field}>
@@ -202,7 +296,7 @@ export default function OrganizationForm({
 
       <button
         type="submit"
-        disabled={saving}
+        disabled={saving || tagsLoading || tagsError !== null}
         className="rounded-md bg-primary px-5 py-2 font-semibold text-white transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {saving ? "Saving..." : submitLabel}

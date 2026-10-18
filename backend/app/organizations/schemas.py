@@ -1,11 +1,26 @@
 from datetime import datetime
 from uuid import UUID
-
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-
 from .enums import OrganizationStatus, OrganizationType
+from pydantic import BaseModel, Field, field_validator
 
 
+class TagCreate(BaseModel):
+    name: str = Field(
+        min_length=1,
+        max_length=100,
+    )
+
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: str) -> str:
+        name = " ".join(value.split())
+
+        if not name:
+            raise ValueError("Tag name cannot be empty.")
+
+        return name
+    
 class TagResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: UUID

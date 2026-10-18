@@ -3,12 +3,14 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from sqlalchemy.exc import IntegrityError
 from datetime import datetime, timezone
 
 from .enums import OrganizationStatus
 from .models import Organization, Tag
-from .schemas import OrganizationCreate, OrganizationUpdate
+from .schemas import OrganizationCreate, OrganizationUpdate, TagCreate
 from app.users.models import User
+import re
 
 
 def generate_slug(name: str) -> str:
@@ -41,7 +43,63 @@ async def generate_unique_slug(
         slug = f"{base_slug}-{suffix}"
         suffix += 1
 
-    
+
+async def list_tags(
+    session: AsyncSession,
+) -> list[Tag]:
+    result = await session.execute(
+        select(Tag).order_by(Tag.name)
+    )
+    return list(result.scalars().all())
+
+async def create_tag(
+    session: AsyncSession,
+    payload: TagCreate,
+) -> Tag:
+    name = payload.name
+
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+    if not slug:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Tag name must contain letters or numbers.",
+        )
+
+    result = await session.execute(
+        select(Tag).where(
+            (Tag.name == name) | (Tag.slug == slug)
+        )
+    )
+
+    if result.scalar_one_or_none() is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A tag with this name or slug already exists.",
+        )
+
+    tag = Tag(
+        name=name,
+        slug=slug,
+    )
+
+    session.add(tag)
+
+    try:
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A tag with this name or slug already exists.",
+        )
+
+    await session.refresh(tag)
+
+    return tag
+
+
 async def get_tags_by_ids(
     session: AsyncSession,
     tag_ids: list[UUID],

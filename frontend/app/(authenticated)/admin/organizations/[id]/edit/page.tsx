@@ -76,10 +76,22 @@ export default function EditOrganizationPage({ params }: EditOrganizationPagePro
             }
         }
 
+        const originalTagIds = initialValues.tag_ids ?? [];
+        const updatedTagIds = data.tag_ids ?? [];
+
+        const tagsChanged =
+            originalTagIds.length !== updatedTagIds.length ||
+            originalTagIds.some((id) => !updatedTagIds.includes(id));
+
+        if (tagsChanged) {
+            changes.tag_ids = updatedTagIds;
+        }
+        
         if (Object.keys(changes).length === 0) {
             router.push("/admin/organizations");
             return;
         }
+
         await updateAdminOrganization(id, changes);
         router.push("/admin/organizations");
     }
