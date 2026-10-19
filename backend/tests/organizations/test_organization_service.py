@@ -3,6 +3,8 @@ from uuid import uuid4
 import pytest
 from fastapi import HTTPException
 from sqlalchemy import select
+from unittest.mock import AsyncMock
+from sqlalchemy.exc import IntegrityError
 
 from app.organizations.enums import OrganizationStatus
 from app.organizations.models import Tag
@@ -326,3 +328,75 @@ async def test_get_approved_organization_by_slug_hides_pending(
         )
 
     assert exc_info.value.status_code == 404
+
+@pytest.mark.asyncio
+async def test_create_organization_handles_integrity_error(
+    db_session,
+    monkeypatch,
+):
+    # Simulate PostgreSQL rejecting a commit.
+    async def failing_commit():
+        raise IntegrityError(
+            statement="INSERT INTO organizations ...",
+            params={},
+            orig=Exception("duplicate key"),
+        )
+
+    rollback_mock = AsyncMock()
+
+    monkeypatch.setattr(db_session, "commit", failing_commit)
+    monkeypatch.setattr(db_session, "rollback", rollback_mock)
+
+    with pytest.raises(HTTPException) as exc_info:
+        await create_organization(
+            db_session,
+            OrganizationCreate(
+                name="Conflicting Organization",
+            ),
+        )
+
+    assert exc_info.value.status_code == 409
+    assert exc_info.value.detail == (
+        "Organization could not be created due to a database conflict."
+    )
+
+    rollback_mock.assert_awaited_once()
+
+@pytest.mark.asyncio
+async def test_update_organization_handles_integrity_error(
+    db_session,
+    monkeypatch,
+):
+    # Create a real organization before simulating the failure.
+    organization = await create_organization(
+        db_session,
+        OrganizationCreate(name="Original Organization"),
+    )
+
+    original_name = organization.name
+
+    async def failing_commit():
+        raise IntegrityError(
+            statement="UPDATE organizations ...",
+            params={},
+            orig=Exception("duplicate key"),
+        )
+
+    rollback_mock = AsyncMock()
+
+    monkeypatch.setattr(db_session, "commit", failing_commit)
+    monkeypatch.setattr(db_session, "rollback", rollback_mock)
+
+    with pytest.raises(HTTPException) as exc_info:
+        await update_organization(
+            db_session,
+            organization,
+            OrganizationUpdate(name="Conflicting Organization"),
+        )
+
+    assert exc_info.value.status_code == 409
+    assert exc_info.value.detail == (
+        "Organization could not be updated due to a database conflict."
+    )
+
+    rollback_mock.assert_awaited_once()

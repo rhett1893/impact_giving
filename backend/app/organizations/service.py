@@ -167,12 +167,21 @@ async def create_organization(
     )
 
     session.add(organization)
-    await session.commit()
+
+    try:
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Organization could not be created due to a database conflict.",
+        ) from None
+
     await session.refresh(
         organization,
         attribute_names=["tags"],
     )
-
     return organization
 
 async def update_organization(
@@ -181,24 +190,45 @@ async def update_organization(
     payload: OrganizationUpdate,
 ) -> Organization:
     update_data = payload.model_dump(exclude_unset=True)
-    tag_ids = update_data.pop("tag_ids", None)
-    for field, value in update_data.items():
-        setattr(organization, field, value)
 
+    tag_ids = update_data.pop("tag_ids", None)
+
+    # Validate referenced tags before modifying the organization.
+    tags = None
+    if tag_ids is not None:
+        tags = await get_tags_by_ids(session, tag_ids)
+
+    # Generate the slug before applying changes.
+    new_slug = None
     if "name" in update_data:
-        organization.slug = await generate_unique_slug(
+        new_slug = await generate_unique_slug(
             session,
-            organization.name,
+            update_data["name"],
             exclude_organization_id=organization.id,
         )
 
-    if tag_ids is not None:
-        organization.tags = await get_tags_by_ids(session, tag_ids)
+    for field, value in update_data.items():
+        setattr(organization, field, value)
 
-    await session.commit()
+    if new_slug is not None:
+        organization.slug = new_slug
+
+    if tags is not None:
+        organization.tags = tags
+
+    try:
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Organization could not be updated due to a database conflict.",
+        ) from None
+
     await session.refresh(
-            organization,
-            attribute_names=["tags"],
+        organization,
+        attribute_names=["tags"],
     )
     return organization
 
